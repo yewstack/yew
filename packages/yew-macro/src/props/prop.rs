@@ -482,18 +482,14 @@ impl SpecialProps {
             .unwrap_or(quote! { ::std::default::Default::default() })
     }
 
-    pub fn wrap_key_attr(&self) -> TokenStream {
-        self.key
-            .as_ref()
-            .map(|attr| {
-                let value = attr.value.optimize_literals();
-                quote_spanned! {value.span().resolved_at(Span::call_site())=>
-                    ::std::option::Option::Some(
-                        ::std::convert::Into::<::yew::virtual_dom::Key>::into(#value)
-                    )
-                }
-            })
-            .unwrap_or(quote! { ::std::option::Option::None })
+    /// The key as an expression of type `Key`, if one was given.
+    pub fn key_expr(&self) -> Option<TokenStream> {
+        self.key.as_ref().map(|attr| {
+            let value = attr.value.optimize_literals();
+            quote_spanned! {value.span().resolved_at(Span::call_site())=>
+                ::std::convert::Into::<::yew::virtual_dom::Key>::into(#value)
+            }
+        })
     }
 }
 

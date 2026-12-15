@@ -172,7 +172,13 @@ impl ToTokens for HtmlElement {
         // attributes with special treatment
 
         let node_ref = special.wrap_node_ref_attr();
-        let key = special.wrap_key_attr();
+        // Only a tag with a key sets one. See `VTag::__with_key`.
+        let with_key = |vtag: TokenStream| match special.key_expr() {
+            Some(key) => quote_spanned! {key.span()=>
+                ::yew::virtual_dom::VTag::__with_key(#vtag, #key)
+            },
+            None => vtag,
+        };
         let value = || {
             value
                 .as_ref()
@@ -498,53 +504,47 @@ impl ToTokens for HtmlElement {
                     )
                 }
                 // Use lowercase for compile-time checks but preserve original casing in output
-                let node = match &*lowercase_name {
+                let vtag = with_key(match &*lowercase_name {
                     "input" => {
                         let value = value();
                         let checked = checked();
                         quote! {
-                            ::std::convert::Into::<::yew::virtual_dom::VNode>::into(
-                                ::yew::virtual_dom::VTag::__new_input(
+                            ::yew::virtual_dom::VTag::__new_input(
                                     #value,
                                     #checked,
                                     #node_ref,
-                                    #key,
                                     #attributes,
                                     #listeners,
-                                ),
-                            )
+                                )
                         }
                     }
                     "textarea" => {
                         let value = value();
                         let defaultvalue = defaultvalue();
                         quote! {
-                            ::std::convert::Into::<::yew::virtual_dom::VNode>::into(
-                                ::yew::virtual_dom::VTag::__new_textarea(
+                            ::yew::virtual_dom::VTag::__new_textarea(
                                     #value,
                                     #defaultvalue,
                                     #node_ref,
-                                    #key,
                                     #attributes,
                                     #listeners,
-                                ),
-                            )
+                                )
                         }
                     }
                     _ => {
                         quote! {
-                            ::std::convert::Into::<::yew::virtual_dom::VNode>::into(
-                                ::yew::virtual_dom::VTag::__new_other(
+                            ::yew::virtual_dom::VTag::__new_other(
                                     ::yew::virtual_dom::AttrValue::Static(#name),
                                     #node_ref,
-                                    #key,
                                     #attributes,
                                     #listeners,
                                     #children,
-                                ),
-                            )
+                                )
                         }
                     }
+                });
+                let node = quote! {
+                    ::std::convert::Into::<::yew::virtual_dom::VNode>::into(#vtag)
                 };
                 // the return value can be inlined without the braces when this is stable:
                 // https://github.com/rust-lang/rust/issues/15701
@@ -588,6 +588,10 @@ impl ToTokens for HtmlElement {
                 let value = value();
                 let checked = checked();
                 let defaultvalue = defaultvalue();
+                let set_key = special.key_expr().map(|_| {
+                    let keyed = with_key(quote! { #vtag });
+                    quote! { let mut #vtag = #keyed; }
+                });
                 // this way we get a nice error message (with the correct span) when the expression
                 // doesn't return a valid value
                 quote_spanned! {expr.span()=> {
@@ -607,7 +611,6 @@ impl ToTokens for HtmlElement {
                                 #value,
                                 #checked,
                                 #node_ref,
-                                #key,
                                 #attributes,
                                 #listeners,
                             )
@@ -617,7 +620,6 @@ impl ToTokens for HtmlElement {
                                 #value,
                                 #defaultvalue,
                                 #node_ref,
-                                #key,
                                 #attributes,
                                 #listeners,
                             )
@@ -626,7 +628,6 @@ impl ToTokens for HtmlElement {
                             let mut __yew_vtag = ::yew::virtual_dom::VTag::__new_other(
                                 #vtag_name,
                                 #node_ref,
-                                #key,
                                 #attributes,
                                 #listeners,
                                 #children,
@@ -637,6 +638,7 @@ impl ToTokens for HtmlElement {
                             __yew_vtag
                         }
                     };
+                    #set_key
 
                     // These are the runtime-checks exclusive to dynamic tags.
                     // For literal tags this is already done at compile-time.
