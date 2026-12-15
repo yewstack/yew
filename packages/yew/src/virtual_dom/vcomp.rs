@@ -207,10 +207,23 @@ where
     COMP: BaseComponent,
 {
     /// Creates a child component that can be accessed and modified by its parent.
+    // Always inlined, so that the key is written where it is needed and not passed in memory.
+    #[inline(always)]
     pub fn new(props: COMP::Properties, key: Option<Key>) -> Self {
         Self {
             props: Rc::new(props),
             key,
+        }
+    }
+
+    /// Used by `html!` for a component without a key.
+    ///
+    /// It takes no key, so that a `None` does not have to be passed in memory.
+    #[doc(hidden)]
+    pub fn __new(props: COMP::Properties) -> Self {
+        Self {
+            props: Rc::new(props),
+            key: None,
         }
     }
 }

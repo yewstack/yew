@@ -164,7 +164,6 @@ impl VTag {
             Default::default(),
             Default::default(),
             Default::default(),
-            Default::default(),
         )
     }
 
@@ -181,7 +180,6 @@ impl VTag {
         value: Option<AttrValue>,
         checked: Option<bool>,
         node_ref: NodeRef,
-        key: Option<Key>,
         // at the bottom for more readable macro-expanded code
         attributes: Attributes,
         listeners: Listeners,
@@ -194,7 +192,6 @@ impl VTag {
                 checked,
             )),
             node_ref,
-            key,
             attributes,
             listeners,
         )
@@ -213,7 +210,6 @@ impl VTag {
         value: Option<AttrValue>,
         defaultvalue: Option<AttrValue>,
         node_ref: NodeRef,
-        key: Option<Key>,
         // at the bottom for more readable macro-expanded code
         attributes: Attributes,
         listeners: Listeners,
@@ -224,7 +220,6 @@ impl VTag {
                 defaultvalue,
             }),
             node_ref,
-            key,
             attributes,
             listeners,
         )
@@ -240,7 +235,6 @@ impl VTag {
     pub fn __new_other(
         tag: AttrValue,
         node_ref: NodeRef,
-        key: Option<Key>,
         // at the bottom for more readable macro-expanded code
         attributes: Attributes,
         listeners: Listeners,
@@ -249,7 +243,6 @@ impl VTag {
         VTag::new_base(
             VTagInner::Other { tag, children },
             node_ref,
-            key,
             attributes,
             listeners,
         )
@@ -260,7 +253,6 @@ impl VTag {
     fn new_base(
         inner: VTagInner,
         node_ref: NodeRef,
-        key: Option<Key>,
         attributes: Attributes,
         listeners: Listeners,
     ) -> Self {
@@ -269,8 +261,21 @@ impl VTag {
             attributes,
             listeners,
             node_ref,
-            key,
+            key: None,
         }
+    }
+
+    /// Used by `html!` to set the key of a tag that has one.
+    ///
+    /// The constructors above take no key, so that a tag without one only stores the `None`
+    /// discriminant. Passing `None` through them would copy the whole `Option<Key>` for every
+    /// tag.
+    #[doc(hidden)]
+    pub fn __with_key(mut self, key: Key) -> Self {
+        debug_assert!(self.key.is_none());
+        // A new tag has no key, so there is nothing to drop.
+        std::mem::forget(self.key.replace(key));
+        self
     }
 
     /// Returns tag of an [Element](web_sys::Element). In HTML tags are always uppercase.

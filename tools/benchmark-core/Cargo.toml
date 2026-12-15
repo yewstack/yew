@@ -10,6 +10,10 @@ rust-version.workspace = true
 name = "vnode"
 harness = false
 
+[[bench]]
+name = "key"
+harness = false
+
 [dependencies]
 divan = "0.1.14"
 yew = { path = "../../packages/yew" }
