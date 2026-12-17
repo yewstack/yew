@@ -115,6 +115,7 @@ description: 'Community projects built using yew'
 - [trunk-action](https://github.com/jetli/trunk-action) - Github action to install `Trunk` by downloading the executable to speed up CI/CD.
 - [wabt](https://github.com/WebAssembly/wabt) - The WebAssembly Binary Toolkit, for the `wasm-strip` and `wasm-objdump` tools to reduce .wasm file size.
 - [binaryen](https://github.com/WebAssembly/binaryen) - Compiler infrastructure and toolchain library for WebAssembly, for the `wasm-opt` tool to reduce .wasm file size.
+- [Auric SPA Framework](https://auric.spa) - Ember.js for Rust: Handlebars, JSON:API, and pure async Rust controllers. Generates Yew or Leptos.
 
 ## Articles
 
