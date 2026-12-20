@@ -84,6 +84,7 @@ description: 'Community projects built using yew'
 - [yew-component-size](https://github.com/AircastDev/yew-component-size) - A Yew component that emits events when the parent component changes width/height.
 - [yew-virtual-scroller](https://github.com/AircastDev/yew-virtual-scroller) - A Yew component for virtual scrolling / scroll windowing.
 - [yew-autoprops](https://crates.io/crates/yew-autoprops) - proc-macro to automatically derive Properties structs from args for Yew components.
+- [yew-paymos](https://github.com/Paymos-labs/yew-paymos) - Browser-safe Yew components for [Paymos](https://paymos.io/docs/overview) Hosted Checkout buttons, supported asset/network badges, invoice status badges, RFC 9457 problem alerts, and opt-in server-side webhook verification.
 
 ### Hooks
 
