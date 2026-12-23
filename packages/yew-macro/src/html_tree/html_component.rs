@@ -135,7 +135,16 @@ impl ToTokens for HtmlComponent {
         let props_ty = quote_spanned!(ty_span=> <#ty as ::yew::html::BaseComponent>::Properties);
         let children_renderer = children.to_children_renderer_tokens();
         let build_props = props.build_properties_tokens(&props_ty, children_renderer);
-        let key = props.special().wrap_key_attr();
+        // A component without a key is built by a function that takes none, so that no `None`
+        // has to be passed to it in memory.
+        let child = match props.special().key_expr() {
+            Some(key) => quote_spanned! {ty_span=>
+                ::yew::virtual_dom::VChild::<#ty>::new(__yew_props, ::std::option::Option::Some(#key))
+            },
+            None => quote_spanned! {ty_span=>
+                ::yew::virtual_dom::VChild::<#ty>::__new(__yew_props)
+            },
+        };
         let use_close_tag = close
             .as_ref()
             .map(|close| {
@@ -151,7 +160,7 @@ impl ToTokens for HtmlComponent {
                 #use_close_tag
                 #[allow(clippy::let_unit_value)]
                 let __yew_props = #build_props;
-                ::yew::virtual_dom::VChild::<#ty>::new(__yew_props, #key)
+                #child
             }
         });
     }
