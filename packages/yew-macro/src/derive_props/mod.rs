@@ -158,7 +158,9 @@ impl DerivePropsInput {
     /// Replaces all occurrences of `Self` in the struct with the actual name of the struct.
     /// Must be called before tokenising the struct.
     pub fn normalise(&mut self) {
-        let mut normaliser = Normaliser::new(&self.props_name, &self.generics);
+        let generics = self.generics.clone();
+        let mut normaliser = Normaliser::new(&self.props_name, &generics);
+        normaliser.visit_generics_mut(&mut self.generics);
         for field in &mut self.prop_fields {
             normaliser.visit_type_mut(&mut field.ty);
             if let PropAttr::PropOr(expr) | PropAttr::PropOrElse(expr) = &mut field.attr {

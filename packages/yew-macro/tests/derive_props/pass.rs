@@ -272,4 +272,24 @@ mod value_into_some_value_in_props {
     }
 }
 
+mod self_in_where_clause {
+    #[derive(PartialEq, ::yew::Properties)]
+    struct Props<T>
+    where
+        T: Into<Self> + PartialEq,
+    {
+        value: T,
+    }
+
+    impl From<::std::primitive::bool> for Props<::std::primitive::bool> {
+        fn from(value: ::std::primitive::bool) -> Self {
+            Self { value }
+        }
+    }
+
+    fn build_props() {
+        ::yew::props! { Props::<::std::primitive::bool> { value: true } };
+    }
+}
+
 fn main() {}
