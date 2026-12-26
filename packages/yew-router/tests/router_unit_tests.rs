@@ -127,6 +127,77 @@ fn router_wildcard_encoding() {
 }
 
 #[test]
+fn router_static_segment_encoding() {
+    #[derive(Routable, Debug, Clone, PartialEq)]
+    enum AppRoute {
+        #[at("/über uns")]
+        About,
+        #[at("/@{name}/プロフィール")]
+        Profile { name: String },
+        #[at("/%E6%97%A5%E6%9C%AC")]
+        AlreadyEncoded,
+        #[at("/{slug}")]
+        Page { slug: String },
+        #[at("/404")]
+        #[not_found]
+        NotFound,
+    }
+
+    // Browsers report the encoded path
+    assert_eq!(
+        Some(AppRoute::About),
+        AppRoute::recognize("/%C3%BCber%20uns")
+    );
+    assert_eq!(
+        Some(AppRoute::About),
+        AppRoute::recognize("/%c3%bcber%20uns")
+    );
+    assert_eq!(Some(AppRoute::About), AppRoute::recognize("/über uns"));
+
+    // Parameters next to static text are still decoded exactly once
+    let profile = AppRoute::Profile {
+        name: "50%2F/é".to_string(),
+    };
+    assert_eq!(profile.to_path(), "/@50%252F%2F%C3%A9/プロフィール");
+    assert_eq!(
+        Some(profile),
+        AppRoute::recognize(
+            "/@50%252F%2F%C3%A9/%E3%83%97%E3%83%AD%E3%83%95%E3%82%A3%E3%83%BC%E3%83%AB"
+        )
+    );
+
+    // Routes that are declared in their encoded form keep working
+    assert_eq!(
+        Some(AppRoute::AlreadyEncoded),
+        AppRoute::recognize("/%E6%97%A5%E6%9C%AC")
+    );
+
+    assert_eq!(
+        Some(AppRoute::Page {
+            slug: "größe".to_string()
+        }),
+        AppRoute::recognize("/gr%C3%B6%C3%9Fe")
+    );
+
+    // Not valid UTF-8
+    assert_eq!(Some(AppRoute::NotFound), AppRoute::recognize("/%FF"));
+}
+
+#[test]
+fn router_static_segment_declared_in_both_forms() {
+    #[derive(Routable, Debug, Clone, PartialEq)]
+    enum AppRoute {
+        #[at("/über")]
+        Plain,
+        #[at("/%C3%BCber")]
+        Encoded,
+    }
+
+    assert_eq!(Some(AppRoute::Plain), AppRoute::recognize("/%C3%BCber"));
+    assert_eq!(Some(AppRoute::Plain), AppRoute::recognize("/über"));
+}
+
+#[test]
 fn router_nested() {
     #[derive(Routable, Debug, Clone, PartialEq)]
     enum MainRoute {
