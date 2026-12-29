@@ -141,7 +141,7 @@ where
 /// use wasm_bindgen::JsCast;
 /// use wasm_bindgen::prelude::Closure;
 /// use web_sys::{Event, HtmlElement};
-/// use yew::{Html, component, html, use_effect_with, use_node_ref};
+/// use yew::{Html, component, html, use_effect, use_node_ref};
 ///
 /// #[component(UseNodeRef)]
 /// pub fn node_ref_hook() -> Html {
@@ -150,9 +150,7 @@ where
 ///     {
 ///         let div_ref = div_ref.clone();
 ///
-///         // The element below is always rendered, so `()` is enough of a dependency.
-///         // See the note below before passing a `NodeRef` itself as a dependency.
-///         use_effect_with((), move |_| {
+///         use_effect(move || {
 ///             let div = div_ref
 ///                 .cast::<HtmlElement>()
 ///                 .expect("div_ref not attached to div element");

@@ -394,40 +394,37 @@ use yew::prelude::*;
 fn MyComponent() -> Html {
     let div_node_ref = use_node_ref();
 
-    use_effect_with(
-        (),
-        {
-            let div_node_ref = div_node_ref.clone();
+    {
+        let div_node_ref = div_node_ref.clone();
 
-            move |_| {
-                let mut custard_listener = None;
+        use_effect(move || {
+            let mut custard_listener = None;
 
-                if let Some(element) = div_node_ref.cast::<HtmlElement>() {
-                    // Create your Callback as you normally would
-                    let oncustard = Callback::from(move |_: Event| {
-                        // do something about custard..
-                    });
+            if let Some(element) = div_node_ref.cast::<HtmlElement>() {
+                // Create your Callback as you normally would
+                let oncustard = Callback::from(move |_: Event| {
+                    // do something about custard..
+                });
 
-                    // Create a Closure from a Box<dyn Fn> - this has to be 'static
-                    let listener =
-                        Closure::<dyn Fn(Event)>::wrap(
-                            Box::new(move |e: Event| oncustard.emit(e))
-                        );
+                // Create a Closure from a Box<dyn Fn> - this has to be 'static
+                let listener =
+                    Closure::<dyn Fn(Event)>::wrap(
+                        Box::new(move |e: Event| oncustard.emit(e))
+                    );
 
-                    element
-                        .add_event_listener_with_callback(
-                            "custard",
-                            listener.as_ref().unchecked_ref()
-                        )
-                        .unwrap();
+                element
+                    .add_event_listener_with_callback(
+                        "custard",
+                        listener.as_ref().unchecked_ref()
+                    )
+                    .unwrap();
 
-                    custard_listener = Some(listener);
-                }
-
-                move || drop(custard_listener)
+                custard_listener = Some(listener);
             }
-        }
-    );
+
+            move || drop(custard_listener)
+        });
+    }
 
     html! {
         <div ref={div_node_ref} id="my-div"></div>
@@ -461,34 +458,31 @@ use gloo::events::EventListener;
 fn MyComponent() -> Html {
     let div_node_ref = use_node_ref();
 
-    use_effect_with(
-        (),
-        {
-            let div_node_ref = div_node_ref.clone();
+    {
+        let div_node_ref = div_node_ref.clone();
 
-            move |_| {
-                let mut custard_listener = None;
+        use_effect(move || {
+            let mut custard_listener = None;
 
-                if let Some(element) = div_node_ref.cast::<HtmlElement>() {
-                    // Create your Callback as you normally would
-                    let oncustard = Callback::from(move |_: Event| {
-                        // do something about custard..
-                    });
+            if let Some(element) = div_node_ref.cast::<HtmlElement>() {
+                // Create your Callback as you normally would
+                let oncustard = Callback::from(move |_: Event| {
+                    // do something about custard..
+                });
 
-                    // Create a Closure from a Box<dyn Fn> - this has to be 'static
-                    let listener = EventListener::new(
-                        &element,
-                        "custard",
-                        move |e| oncustard.emit(e.clone())
-                    );
+                // Create a Closure from a Box<dyn Fn> - this has to be 'static
+                let listener = EventListener::new(
+                    &element,
+                    "custard",
+                    move |e| oncustard.emit(e.clone())
+                );
 
-                    custard_listener = Some(listener);
-                }
-
-                move || drop(custard_listener)
+                custard_listener = Some(listener);
             }
-        }
-    );
+
+            move || drop(custard_listener)
+        });
+    }
 
     html! {
         <div ref={div_node_ref} id="my-div"></div>
