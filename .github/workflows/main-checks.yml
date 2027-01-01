@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Check spelling
-        uses: crate-ci/typos@v1.52.2
+        uses: crate-ci/typos@v1.53.0
 
   doc_tests:
     name: Documentation Tests
